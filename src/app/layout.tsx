@@ -41,7 +41,41 @@ export default function RootLayout({
             </nav>
           </div>
         </header>
-        <main className="min-h-screen pt-16">{children}</main>
+        <main className="min-h-screen pt-16">
+          <div className="mx-auto grid w-full max-w-7xl gap-8 px-4 py-8 lg:grid-cols-[200px_minmax(0,1fr)] xl:grid-cols-[200px_minmax(0,1fr)_200px]">
+            <aside className="hidden lg:block">
+              <nav className="sticky top-24 flex flex-col gap-3 text-sm text-foreground/70">
+                <Link className="transition-colors hover:text-foreground" href="/">
+                  Home
+                </Link>
+              </nav>
+            </aside>
+
+            <section className="min-w-0">
+              <details className="mb-8 rounded-md bg-foreground/[.04] px-4 py-3 text-sm xl:hidden">
+                <summary className="cursor-pointer font-medium">On this page</summary>
+                <nav className="mt-3 flex flex-col gap-2 text-foreground/70">
+                  <a className="transition-colors hover:text-foreground" href="#top">
+                    Top
+                  </a>
+                </nav>
+              </details>
+
+              <div id="top" className="mx-auto max-w-3xl">
+                {children}
+              </div>
+            </section>
+
+            <aside className="hidden xl:block">
+              <nav className="sticky top-24 flex flex-col gap-3 text-sm text-foreground/70">
+                <p className="font-medium text-foreground">On this page</p>
+                <a className="transition-colors hover:text-foreground" href="#top">
+                  Top
+                </a>
+              </nav>
+            </aside>
+          </div>
+        </main>
       </body>
     </html>
   );
