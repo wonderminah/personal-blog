@@ -1,17 +1,6 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
 import "./globals.css";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
 
 export const metadata: Metadata = {
   title: "Create Next App",
@@ -24,58 +13,72 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
+    <html lang="en" className="h-full antialiased">
       <body className="min-h-full bg-background text-foreground">
         <header className="fixed inset-x-0 top-0 z-50 bg-background/90 backdrop-blur-md">
-          <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between px-4">
-            <Link href="/" className="text-base font-semibold tracking-normal">
-              Personal Blog
-            </Link>
-            <nav aria-label="Main navigation" className="flex items-center gap-5 text-sm">
+          <div className="mx-auto grid h-16 w-full max-w-7xl grid-cols-[1fr_auto] items-center gap-4 px-4 md:grid-cols-[1fr_minmax(220px,360px)_1fr]">
+            <div className="flex items-center gap-6">
+              <Link href="/" className="text-base font-semibold tracking-normal">
+                동경숙녀
+              </Link>
+              <nav aria-label="Category navigation" className="flex items-center gap-5 text-sm">
+                <Link className="text-foreground/70 transition-colors hover:text-foreground" href="/it">
+                  IT
+                </Link>
+                <Link className="text-foreground/70 transition-colors hover:text-foreground" href="/non-it">
+                  NON-IT
+                </Link>
+              </nav>
+            </div>
+
+            <form action="/search" className="relative hidden md:block" role="search">
+              <label className="sr-only" htmlFor="site-search">
+                Search posts
+              </label>
+              <svg
+                aria-hidden="true"
+                className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-foreground/40"
+                fill="none"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  d="m21 21-4.35-4.35m1.35-5.65a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z"
+                  stroke="currentColor"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="2"
+                />
+              </svg>
+              <input
+                className="h-9 w-full rounded-full bg-foreground/[.06] py-2 pl-10 pr-11 text-sm outline-none transition-colors placeholder:text-foreground/40 focus:bg-foreground/[.09]"
+                id="site-search"
+                name="q"
+                placeholder="Search"
+                type="search"
+              />
+              <button
+                aria-label="Search"
+                className="absolute right-1 top-1/2 flex size-7 -translate-y-1/2 items-center justify-center rounded-full text-foreground/55 transition-colors hover:bg-foreground/10 hover:text-foreground"
+                type="submit"
+              >
+                →
+              </button>
+            </form>
+
+            <nav aria-label="Main navigation" className="flex items-center justify-end gap-5 text-sm">
               <Link className="text-foreground/70 transition-colors hover:text-foreground" href="/">
                 Home
+              </Link>
+              <Link className="text-foreground/70 transition-colors hover:text-foreground" href="/recents">
+                Recent
+              </Link>
+              <Link className="text-foreground/70 transition-colors hover:text-foreground" href="/tags">
+                Tags
               </Link>
             </nav>
           </div>
         </header>
-        <main className="min-h-screen pt-16">
-          <div className="mx-auto grid w-full max-w-7xl gap-8 px-4 py-8 lg:grid-cols-[200px_minmax(0,1fr)] xl:grid-cols-[200px_minmax(0,1fr)_200px]">
-            <aside className="hidden lg:block">
-              <nav className="sticky top-24 flex flex-col gap-3 text-sm text-foreground/70">
-                <Link className="transition-colors hover:text-foreground" href="/">
-                  Home
-                </Link>
-              </nav>
-            </aside>
-
-            <section className="min-w-0">
-              <details className="mb-8 rounded-md bg-foreground/[.04] px-4 py-3 text-sm xl:hidden">
-                <summary className="cursor-pointer font-medium">On this page</summary>
-                <nav className="mt-3 flex flex-col gap-2 text-foreground/70">
-                  <a className="transition-colors hover:text-foreground" href="#top">
-                    Top
-                  </a>
-                </nav>
-              </details>
-
-              <div id="top" className="mx-auto max-w-3xl">
-                {children}
-              </div>
-            </section>
-
-            <aside className="hidden xl:block">
-              <nav className="sticky top-24 flex flex-col gap-3 text-sm text-foreground/70">
-                <p className="font-medium text-foreground">On this page</p>
-                <a className="transition-colors hover:text-foreground" href="#top">
-                  Top
-                </a>
-              </nav>
-            </aside>
-          </div>
-        </main>
+        <main className="min-h-screen pt-16">{children}</main>
       </body>
     </html>
   );

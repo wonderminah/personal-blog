@@ -3,6 +3,10 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  --font-geist-sans:
+    "Noto Sans", "Noto Sans KR", "Noto Sans JP", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Hiragino Sans", "Yu Gothic",
+    "Malgun Gothic", "Segoe UI", sans-serif;
+  --font-geist-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
 }
 
 @theme inline {
@@ -22,5 +26,104 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans);
+}
+
+html {
+  scrollbar-gutter: stable;
+}
+
+.prose-lite {
+  line-height: 1.6;
+}
+
+.prose-lite h1,
+.prose-lite h2,
+.prose-lite h3,
+.prose-lite h4 {
+  color: var(--foreground);
+  font-weight: 700;
+  letter-spacing: 0;
+  scroll-margin-top: 6rem;
+}
+
+.prose-lite h1 {
+  font-size: 2.25rem;
+  line-height: 1.15;
+  margin-bottom: 1.5rem;
+}
+
+.prose-lite .post-title {
+  font-size: 1.125rem;
+  line-height: 1.55;
+  margin-bottom: 0;
+}
+
+.prose-lite h2 {
+  font-size: 1.5rem;
+  line-height: 1.3;
+  margin-top: 2rem;
+  margin-bottom: 1rem;
+}
+
+.prose-lite h3 {
+  font-size: 1.125rem;
+  line-height: 1.4;
+  margin-top: 1.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.prose-lite h4 {
+  font-size: 1rem;
+  line-height: 1.45;
+  margin-top: 1.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.prose-lite p,
+.prose-lite pre {
+  margin-bottom: 0.1rem;
+}
+
+.prose-lite ul {
+  list-style: disc;
+  padding: 1rem;
+}
+
+.prose-lite li + li {
+  margin-top: 0.35rem;
+}
+
+.prose-lite a {
+  color: var(--foreground);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.prose-lite code {
+  border-radius: 0.25rem;
+  background: color-mix(in srgb, var(--foreground) 8%, transparent);
+  padding: 0.15rem 0.3rem;
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.9em;
+}
+
+.prose-lite pre {
+  overflow-x: auto;
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, var(--foreground) 6%, transparent);
+  padding: 1rem;
+}
+
+.prose-lite pre code {
+  background: transparent;
+  padding: 0;
+}
+
+[data-level="3"] {
+  padding-left: 0.75rem;
+}
+
+[data-level="4"] {
+  padding-left: 1.5rem;
 }
