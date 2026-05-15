@@ -1,8 +1,9 @@
 import { Breadcrumb } from "@/components/breadcrumb";
 import { Sidebar } from "@/components/sidebar";
 import { Toc } from "@/components/toc";
+import { getCategoryPostCounts } from "@/lib/category-counts";
 import { getCategoryBreadcrumbs, getSidebarSectionsForCategory } from "@/lib/categories";
-import { getAllMarkdownPosts, getMarkdownPost } from "@/lib/markdown";
+import { formatPostDate, getMarkdownPost } from "@/lib/markdown";
 
 type PostPageProps = {
   params: Promise<{
@@ -10,18 +11,13 @@ type PostPageProps = {
   }>;
 };
 
-export async function generateStaticParams() {
-  const posts = await getAllMarkdownPosts();
-
-  return posts.map((post) => ({ slug: post.slug }));
-}
-
 export default async function PostPage({ params }: PostPageProps) {
   const { slug } = await params;
   const post = await getMarkdownPost(slug);
   const title = post.metadata.title ?? slug;
   const breadcrumbs = [...getCategoryBreadcrumbs(post.metadata.category), { label: title }];
   const sidebarSections = getSidebarSectionsForCategory(post.metadata.category);
+  const counts = await getCategoryPostCounts();
   const hasToc = post.toc.length > 0;
 
   return (
@@ -32,7 +28,7 @@ export default async function PostPage({ params }: PostPageProps) {
           : "mx-auto grid w-full max-w-7xl gap-8 px-4 py-8 lg:grid-cols-[200px_minmax(0,1fr)]"
       }
     >
-      <Sidebar sections={sidebarSections} />
+      <Sidebar counts={counts} sections={sidebarSections} />
 
       <section className="min-w-0">
         <Breadcrumb items={breadcrumbs} />
@@ -42,7 +38,7 @@ export default async function PostPage({ params }: PostPageProps) {
           <header className="mb-10 border-b border-foreground/10 pb-6">
             <h1 className="post-title">{title}</h1>
             {post.metadata.date ? (
-              <time className="mt-3 block text-right text-sm text-foreground/45">{post.metadata.date}</time>
+              <time className="mt-3 block text-sm text-foreground/45">{formatPostDate(post.metadata.date)}</time>
             ) : null}
           </header>
           <div dangerouslySetInnerHTML={{ __html: post.html }} />

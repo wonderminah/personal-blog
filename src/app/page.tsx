@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import { getCategoryLabel } from "@/lib/categories";
-import { getAllMarkdownPosts, type MarkdownPostSummary } from "@/lib/markdown";
+import { formatPostDate, getAllMarkdownPosts, getPostPath, type MarkdownPostSummary } from "@/lib/markdown";
 
 function getPostCategory(post: MarkdownPostSummary) {
   if (!post.category) {
@@ -41,12 +41,12 @@ function FeaturedPosts({ posts }: { posts: MarkdownPostSummary[] }) {
           >
             <p className="mb-3 text-xs text-foreground/45">● {getParentCategory(post) ?? getPostCategory(post)}</p>
             <h3 className="text-lg font-bold tracking-normal">
-              <Link className="transition-colors hover:text-foreground/70" href={`/posts/${post.slug}`}>
+              <Link className="transition-colors hover:text-foreground/70" href={getPostPath(post.slug)}>
                 {post.title}
               </Link>
             </h3>
             <p className="mt-4 line-clamp-2 text-sm leading-6 text-foreground/65">{post.excerpt}</p>
-            {post.date ? <time className="mt-5 block text-sm text-foreground/45">{post.date}</time> : null}
+            {post.date ? <time className="mt-5 block text-sm text-foreground/45">{formatPostDate(post.date)}</time> : null}
           </article>
         ))}
       </div>
@@ -67,10 +67,10 @@ function LatestPosts({ posts }: { posts: MarkdownPostSummary[] }) {
       <div className="flex flex-col gap-7">
         {posts.map((post) => (
           <article className="grid gap-3 md:grid-cols-[120px_minmax(0,1fr)_auto] md:items-start" key={post.slug}>
-            {post.date ? <time className="text-sm text-foreground/45">{post.date}</time> : <span />}
+            {post.date ? <time className="text-sm text-foreground/45">{formatPostDate(post.date)}</time> : <span />}
             <div>
               <h3 className="font-bold tracking-normal">
-                <Link className="transition-colors hover:text-foreground/70" href={`/posts/${post.slug}`}>
+                <Link className="transition-colors hover:text-foreground/70" href={getPostPath(post.slug)}>
                   {post.title}
                 </Link>
               </h3>
@@ -138,7 +138,7 @@ function HomeAside() {
             <p className="mt-1 text-foreground/50">display · flex · grid · position</p>
           </div>
           <div>
-            <Link className="font-medium transition-colors hover:text-foreground/70" href="/non-it/finance/japan">
+            <Link className="font-medium transition-colors hover:text-foreground/70" href="/non-it/finance/tax-saving-strategy">
               일본 재테크 〉
             </Link>
             <p className="mt-1 text-foreground/50">NISA · iDeCo · 주택론</p>

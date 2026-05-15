@@ -4,7 +4,7 @@
   --background: #ffffff;
   --foreground: #171717;
   --font-geist-sans:
-    "Noto Sans", "Noto Sans KR", "Noto Sans JP", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Hiragino Sans", "Yu Gothic",
+    "Meiryo UI", "Noto Sans", "Noto Sans KR", "Noto Sans JP", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Hiragino Sans", "Yu Gothic",
     "Malgun Gothic", "Segoe UI", sans-serif;
   --font-geist-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
 }
@@ -40,7 +40,9 @@ html {
 .prose-lite h1,
 .prose-lite h2,
 .prose-lite h3,
-.prose-lite h4 {
+.prose-lite h4,
+.prose-lite h5,
+.prose-lite h6 {
   color: var(--foreground);
   font-weight: 700;
   letter-spacing: 0;
@@ -80,14 +82,98 @@ html {
   margin-bottom: 0.5rem;
 }
 
+.prose-lite h5,
+.prose-lite h6 {
+  font-size: 0.95rem;
+  line-height: 1.5;
+  margin-top: 1.25rem;
+  margin-bottom: 0.35rem;
+}
+
 .prose-lite p,
-.prose-lite pre {
-  margin-bottom: 0.1rem;
+.prose-lite pre,
+.prose-lite figure {
+  margin-top: 1rem;
+}
+
+.prose-lite p {
+  text-align: justify;
+  text-justify: inter-character;
+}
+
+.prose-lite ol + p,
+.prose-lite ul + p {
+  margin-top: 0;
+}
+
+.prose-lite figure {
+  margin-top: 1rem;
+}
+
+.prose-lite img {
+  height: auto;
+  max-width: 100%;
+}
+
+.prose-lite table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0;
+  font-size: 0.95rem;
+}
+
+.prose-lite th,
+.prose-lite td {
+  border: 1px solid color-mix(in srgb, var(--foreground) 12%, transparent);
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+}
+
+.prose-lite th {
+  background: color-mix(in srgb, var(--foreground) 5%, transparent);
+  font-weight: 700;
+}
+
+.prose-lite blockquote {
+  border-left: 3px solid color-mix(in srgb, var(--foreground) 24%, transparent);
+  margin: 1rem 0;
+  padding: 0.9rem 1rem;
+  color: color-mix(in srgb, var(--foreground) 62%, transparent);
+  font-size: 0.95rem;
+  line-height: 1.65;
+}
+
+.prose-lite blockquote p {
+  margin-bottom: 0.45rem;
+}
+
+.prose-lite blockquote p:last-child {
+  margin-bottom: 0;
 }
 
 .prose-lite ul {
   list-style: disc;
+  padding-left: 1rem;
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}
+
+.prose-lite ol {
+  list-style: decimal;
   padding: 1rem;
+}
+
+.prose-lite ul ul,
+.prose-lite ol ul {
+  list-style: disc;
+  padding-top: 0.5rem;
+  padding-bottom: 0;
+}
+
+.prose-lite ul ol,
+.prose-lite ol ol {
+  list-style: decimal;
+  padding-bottom: 0;
 }
 
 .prose-lite li + li {
@@ -126,4 +212,12 @@ html {
 
 [data-level="4"] {
   padding-left: 1.5rem;
+}
+
+[data-level="5"] {
+  padding-left: 2.25rem;
+}
+
+[data-level="6"] {
+  padding-left: 3rem;
 }

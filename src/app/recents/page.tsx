@@ -1,5 +1,5 @@
 import { PostListByCategory } from "@/components/post-list-by-category";
-import { getAllMarkdownPosts, type MarkdownPostSummary } from "@/lib/markdown";
+import { getAllMarkdownPosts, getPostDateTimeValue, type MarkdownPostSummary } from "@/lib/markdown";
 
 type ArchiveYear = {
   months: {
@@ -36,7 +36,10 @@ function getArchiveYears(posts: MarkdownPostSummary[]): ArchiveYear[] {
     .map(([year, months]) => ({
       months: [...months.entries()]
         .sort(([monthA], [monthB]) => monthB.localeCompare(monthA))
-        .map(([month, monthPosts]) => ({ month, posts: monthPosts })),
+        .map(([month, monthPosts]) => ({
+          month,
+          posts: monthPosts.sort((postA, postB) => getPostDateTimeValue(postB.date) - getPostDateTimeValue(postA.date)),
+        })),
       year,
     }));
 }

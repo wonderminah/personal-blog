@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import type { MarkdownPostSummary } from "@/lib/markdown";
+import { formatPostDate, getPostPath, type MarkdownPostSummary } from "@/lib/markdown";
 
 type PostListByCategoryProps = {
   posts: MarkdownPostSummary[];
@@ -15,9 +15,9 @@ export function PostListByCategory({ posts }: PostListByCategoryProps) {
     <div className="flex flex-col gap-8">
       {posts.map((post) => (
         <article key={post.slug}>
-          {post.date ? <time className="text-sm text-foreground/45">{post.date}</time> : null}
+          {post.date ? <time className="text-sm text-foreground/45">{formatPostDate(post.date)}</time> : null}
           <h2 className="text-xl font-semibold tracking-normal">
-            <Link className="transition-colors hover:text-foreground/70" href={`/posts/${post.slug}`}>
+            <Link className="transition-colors hover:text-foreground/70" href={getPostPath(post.slug)}>
               {post.title}
             </Link>
           </h2>

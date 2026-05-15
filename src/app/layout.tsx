@@ -78,7 +78,10 @@ export default function RootLayout({
             </nav>
           </div>
         </header>
-        <main className="min-h-screen pt-16">{children}</main>
+        <main className="min-h-[calc(100vh-4rem)] pt-16">{children}</main>
+        <footer className="mx-auto flex w-full max-w-7xl justify-center border-t border-foreground/10 px-4 py-6 text-sm text-foreground/45">
+          <p>© 2026 동경숙녀</p>
+        </footer>
       </body>
     </html>
   );

@@ -71,17 +71,17 @@ export const categorySidebars = {
       href: "/non-it/finance",
       title: "재테크",
       items: [
-        { href: "/non-it/finance/korea", label: "한국" },
-        { href: "/non-it/finance/japan", label: "일본" },
+        { href: "/non-it/finance/tax-return", label: "확정신고" },
+        { href: "/non-it/finance/tax-saving-strategy", label: "절세전략" },
       ],
     },
     {
       href: "/non-it/pregnancy-childbirth-parenting",
       title: "임신・출산・육아",
       items: [
-        { href: "/non-it/pregnancy-childbirth-parenting/pregnancy", label: "임신" },
-        { href: "/non-it/pregnancy-childbirth-parenting/childbirth", label: "출산" },
-        { href: "/non-it/pregnancy-childbirth-parenting/parenting", label: "육아" },
+        { href: "/non-it/pregnancy-childbirth-parenting/pregnancy", label: "임신준비" },
+        { href: "/non-it/pregnancy-childbirth-parenting/childbirth", label: "출산과정" },
+        { href: "/non-it/pregnancy-childbirth-parenting/parenting", label: "육아일기" },
       ],
     },
   ],

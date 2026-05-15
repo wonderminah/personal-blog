@@ -1,5 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
+import MarkdownIt from "markdown-it";
 
 export type TocEntry = {
   id: string;
@@ -30,14 +31,49 @@ export type MarkdownPostSummary = {
   title: string;
 };
 
-const postsDir = "/Users/minah.kim/Desktop/블로그글";
+const postsDir = path.join(process.cwd(), "public", "posts");
 
-function escapeHtml(value: string) {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
+export function getPostPath(slug: string) {
+  return `/posts/${getPostUrlSlug(slug)}`;
+}
+
+export function getPostUrlSlug(slug: string) {
+  return encodeURIComponent(encodeURIComponent(slug));
+}
+
+export function getPostDateTimeValue(date?: string) {
+  if (!date) {
+    return 0;
+  }
+
+  const normalizedDate = date.trim().replace(" ", "T");
+  const time = new Date(normalizedDate).getTime();
+
+  return Number.isNaN(time) ? 0 : time;
+}
+
+export function formatPostDate(date?: string) {
+  if (!date) {
+    return "";
+  }
+
+  return date.trim().split(" ")[0];
+}
+
+function decodePostSlug(slug: string) {
+  let decoded = slug;
+
+  for (let index = 0; index < 3; index += 1) {
+    const nextDecoded = decodeURIComponent(decoded.replace(/%(?![0-9A-Fa-f]{2})/g, "%25"));
+
+    if (nextDecoded === decoded) {
+      return nextDecoded;
+    }
+
+    decoded = nextDecoded;
+  }
+
+  return decoded;
 }
 
 function slugify(value: string) {
@@ -50,24 +86,8 @@ function slugify(value: string) {
     .replace(/\s+/g, "-");
 }
 
-function applyInlineMarkdown(value: string) {
-  const escaped = escapeHtml(value);
-
-  return escaped
-    .replace(/`([^`]+)`/g, "<code>$1</code>")
-    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
-    .replace(/\*([^*]+)\*/g, "<em>$1</em>")
-    .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noreferrer">$1</a>')
-    .replace(/\[([^\]]+)\]\((#[^)\s]+)\)/g, '<a href="$2">$1</a>');
-}
-
-function flushParagraph(paragraph: string[], html: string[]) {
-  if (paragraph.length === 0) {
-    return;
-  }
-
-  html.push(`<p>${applyInlineMarkdown(paragraph.join(" "))}</p>`);
-  paragraph.length = 0;
+function normalizeImageSrc(src: string) {
+  return src.replace(/^(?:\.\.\/)?imgs\//, "/imgs/");
 }
 
 function parseFrontmatter(markdown: string) {
@@ -153,24 +173,15 @@ function normalizeCategory(category?: string) {
 
 export function renderMarkdown(markdown: string): MarkdownPost {
   const { body, metadata } = parseFrontmatter(markdown);
-  const lines = body.replace(/\r\n/g, "\n").split("\n");
-  const html: string[] = [];
   const toc: TocEntry[] = [];
-  const paragraph: string[] = [];
   const usedIds = new Map<string, number>();
-  let listItems: string[] = [];
-  let codeLines: string[] = [];
-  let inCodeBlock = false;
-  let codeLanguage = "";
-
-  function flushList() {
-    if (listItems.length === 0) {
-      return;
-    }
-
-    html.push(`<ul>${listItems.map((item) => `<li>${applyInlineMarkdown(item)}</li>`).join("")}</ul>`);
-    listItems = [];
-  }
+  const md = new MarkdownIt({
+    breaks: true,
+    html: false,
+    linkify: true,
+    typographer: true,
+  });
+  md.enable("table");
 
   function makeUniqueId(text: string) {
     const base = slugify(text) || "section";
@@ -179,76 +190,64 @@ export function renderMarkdown(markdown: string): MarkdownPost {
     return count === 0 ? base : `${base}-${count + 1}`;
   }
 
-  for (const line of lines) {
-    const codeFence = line.match(/^```(\w+)?\s*$/);
+  const defaultHeadingOpen = md.renderer.rules.heading_open;
+  md.renderer.rules.heading_open = (tokens, index, options, env, self) => {
+    const token = tokens[index];
+    const inlineToken = tokens[index + 1];
+    const markdownLevel = Number(token.tag.slice(1));
+    const level = Math.min(markdownLevel + 1, 6);
+    const text = inlineToken?.type === "inline" ? inlineToken.content : "";
+    const id = makeUniqueId(text);
 
-    if (codeFence) {
-      if (inCodeBlock) {
-        html.push(
-          `<pre><code${codeLanguage ? ` class="language-${escapeHtml(codeLanguage)}"` : ""}>${escapeHtml(
-            codeLines.join("\n"),
-          )}</code></pre>`,
-        );
-        codeLines = [];
-        codeLanguage = "";
-        inCodeBlock = false;
-      } else {
-        flushParagraph(paragraph, html);
-        flushList();
-        codeLanguage = codeFence[1] ?? "";
-        inCodeBlock = true;
-      }
-      continue;
+    token.tag = `h${level}`;
+    token.attrSet("id", id);
+    toc.push({ id, level, text });
+
+    return defaultHeadingOpen?.(tokens, index, options, env, self) ?? self.renderToken(tokens, index, options);
+  };
+
+  const defaultHeadingClose = md.renderer.rules.heading_close;
+  md.renderer.rules.heading_close = (tokens, index, options, env, self) => {
+    const token = tokens[index];
+    const markdownLevel = Number(token.tag.slice(1));
+    token.tag = `h${Math.min(markdownLevel + 1, 6)}`;
+
+    return defaultHeadingClose?.(tokens, index, options, env, self) ?? self.renderToken(tokens, index, options);
+  };
+
+  const defaultImage = md.renderer.rules.image;
+  md.renderer.rules.image = (tokens, index, options, env, self) => {
+    const token = tokens[index];
+    const src = token.attrGet("src");
+
+    if (src) {
+      token.attrSet("src", normalizeImageSrc(src));
     }
 
-    if (inCodeBlock) {
-      codeLines.push(line);
-      continue;
+    token.attrSet("loading", "lazy");
+
+    return defaultImage?.(tokens, index, options, env, self) ?? self.renderToken(tokens, index, options);
+  };
+
+  const defaultLinkOpen = md.renderer.rules.link_open;
+  md.renderer.rules.link_open = (tokens, index, options, env, self) => {
+    const token = tokens[index];
+    const href = token.attrGet("href");
+
+    if (href?.startsWith("http://") || href?.startsWith("https://")) {
+      token.attrSet("target", "_blank");
+      token.attrSet("rel", "noreferrer");
     }
 
-    const heading = line.match(/^(#{1,3})\s+(.+)$/);
-    if (heading) {
-      flushParagraph(paragraph, html);
-      flushList();
+    return defaultLinkOpen?.(tokens, index, options, env, self) ?? self.renderToken(tokens, index, options);
+  };
 
-      const level = heading[1].length + 1;
-      const text = heading[2].trim();
-      const id = makeUniqueId(text);
-      toc.push({ id, level, text });
-      html.push(`<h${level} id="${id}">${applyInlineMarkdown(text)}</h${level}>`);
-      continue;
-    }
-
-    const listItem = line.match(/^-\s+(.+)$/);
-    if (listItem) {
-      flushParagraph(paragraph, html);
-      listItems.push(listItem[1]);
-      continue;
-    }
-
-    if (line.trim() === "") {
-      flushParagraph(paragraph, html);
-      flushList();
-      continue;
-    }
-
-    flushList();
-    paragraph.push(line.trim());
-  }
-
-  if (inCodeBlock) {
-    html.push(`<pre><code>${escapeHtml(codeLines.join("\n"))}</code></pre>`);
-  }
-
-  flushParagraph(paragraph, html);
-  flushList();
-
-  return { html: html.join("\n"), metadata: { ...metadata, category: normalizeCategory(metadata.category) }, toc };
+  return { html: md.render(body), metadata: { ...metadata, category: normalizeCategory(metadata.category) }, toc };
 }
 
 export async function getMarkdownPost(slug: string) {
   const posts = await getMarkdownFiles();
-  const decodedSlug = decodeURIComponent(slug);
+  const decodedSlug = decodePostSlug(slug);
   const normalizedSlug = decodedSlug.normalize("NFC");
   const post = posts.find((item) => item.slug.normalize("NFC") === normalizedSlug);
 
@@ -298,7 +297,7 @@ export async function getAllMarkdownPosts(): Promise<MarkdownPostSummary[]> {
   );
 
   return posts.sort((a, b) => {
-    const dateCompare = (b.date ?? "").localeCompare(a.date ?? "");
+    const dateCompare = getPostDateTimeValue(b.date) - getPostDateTimeValue(a.date);
     return dateCompare || a.title.localeCompare(b.title);
   });
 }
