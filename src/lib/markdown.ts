@@ -33,14 +33,6 @@ export type MarkdownPostSummary = {
 
 const postsDir = path.join(process.cwd(), "public", "posts");
 
-export function getPostPath(slug: string) {
-  return `/posts/${getPostUrlSlug(slug)}`;
-}
-
-export function getPostUrlSlug(slug: string) {
-  return encodeURIComponent(encodeURIComponent(slug));
-}
-
 export function getPostDateTimeValue(date?: string) {
   if (!date) {
     return 0;

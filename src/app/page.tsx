@@ -1,7 +1,8 @@
 import Link from "next/link";
 
 import { getCategoryLabel } from "@/lib/categories";
-import { formatPostDate, getAllMarkdownPosts, getPostPath, type MarkdownPostSummary } from "@/lib/markdown";
+import { formatPostDate, getAllMarkdownPosts, type MarkdownPostSummary } from "@/lib/markdown";
+import { getPostPath } from "@/lib/sitemap";
 
 function getPostCategory(post: MarkdownPostSummary) {
   if (!post.category) {

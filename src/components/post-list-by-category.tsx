@@ -1,6 +1,7 @@
 import Link from "next/link";
 
-import { formatPostDate, getPostPath, type MarkdownPostSummary } from "@/lib/markdown";
+import { formatPostDate, type MarkdownPostSummary } from "@/lib/markdown";
+import { getPostPath } from "@/lib/sitemap";
 
 type PostListByCategoryProps = {
   posts: MarkdownPostSummary[];

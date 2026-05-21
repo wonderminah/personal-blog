@@ -4,7 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "generate-sitemap": "node --import tsx scripts/generate-sitemap.mjs",
+    "build": "npm run generate-sitemap && next build",
     "start": "next start",
     "lint": "eslint"
   },
@@ -24,6 +25,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.2.6",
     "tailwindcss": "^4",
+    "tsx": "^4.22.3",
     "typescript": "^5"
   }
 }
