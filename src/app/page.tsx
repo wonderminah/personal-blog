@@ -57,7 +57,7 @@ function FeaturedPosts({ posts }: { posts: MarkdownPostSummary[] }) {
 
 function LatestPosts({ posts }: { posts: MarkdownPostSummary[] }) {
   return (
-    <section className="border-t border-foreground/10 pt-7">
+    <section className="pt-7">{/* <section className="border-t border-foreground/10 pt-7"> */}
       <div className="mb-6 flex items-center justify-between">
         <h2 className="text-base font-bold tracking-normal">Latest Posts</h2>
         <Link className="text-sm text-foreground/70 transition-colors hover:text-foreground" href="/recents">
@@ -162,18 +162,18 @@ function HomeAside() {
 export default async function Home() {
   const posts = (await getAllMarkdownPosts()).filter((post) => post.category);
   const featuredPosts = posts.slice(0, 3);
-  const latestPosts = posts.slice(0, 5);
+  const latestPosts = posts.slice(0, 10);
 
   return (
-    <div className="mx-auto grid w-full max-w-7xl gap-10 px-4 py-14 lg:grid-cols-[minmax(0,1fr)_300px] xl:gap-12">
-      <div className="min-w-0 space-y-10">
-        <FeaturedPosts posts={featuredPosts} />
-        <LatestPosts posts={latestPosts} />
-      </div>
+    <div className="mx-auto w-full max-w-7xl gap-10 px-4 lg:grid-cols-[minmax(0,1fr)_300px] xl:gap-12">
+      {/* <div className="min-w-0 space-y-10"> */}
+      {/* <FeaturedPosts posts={featuredPosts} /> */}
+      <LatestPosts posts={latestPosts} />
+      {/* </div> */}
 
-      <div className="relative lg:before:absolute lg:before:-left-5 lg:before:top-0 lg:before:h-full lg:before:w-px lg:before:bg-foreground/10 lg:before:content-[''] xl:before:-left-6">
+      {/* <div className="relative lg:before:absolute lg:before:-left-5 lg:before:top-0 lg:before:h-full lg:before:w-px lg:before:bg-foreground/10 lg:before:content-[''] xl:before:-left-6">
         <HomeAside />
-      </div>
+      </div> */}
     </div>
   );
 }

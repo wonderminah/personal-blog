@@ -24,9 +24,9 @@ export default function RootLayout({
                 동경숙녀
               </Link>
               <nav aria-label="Category navigation" className="flex items-center gap-5 text-sm">
-                <Link className="text-foreground/70 transition-colors hover:text-foreground" href="/it">
+                {/* <Link className="text-foreground/70 transition-colors hover:text-foreground" href="/it">
                   IT
-                </Link>
+                </Link> */}
                 <Link className="text-foreground/70 transition-colors hover:text-foreground" href="/non-it">
                   NON-IT
                 </Link>
